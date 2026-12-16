@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code 97 - translate code between languages</title>
+<meta name="description" content="Code 97 turns C++, Java or JavaScript into Python or Dart in your browser, keeps the logic, and explains what changed.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1520'/%3E%3Ctext x='32' y='43' font-family='ui-monospace,monospace' font-size='26' font-weight='700' fill='%235cc8ff' text-anchor='middle'%3E97%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">97</span>
+    <div class="brand-text">
+      <h1>Code 97</h1>
+      <p class="tagline">C++, Java or JavaScript &rarr; Python or Dart</p>
+    </div>
+  </div>
+  <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch between dark and light">
+    <span class="theme-label">Light</span>
+  </button>
+</header>
+
+<main>
+
+  <section class="workspace">
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Your code</h2>
+        <div class="controls">
+          <label class="sr-only" for="source-lang">Source language</label>
+          <select id="source-lang">
+            <option value="auto">Detect language</option>
+            <option value="cpp">C++</option>
+            <option value="java">Java</option>
+            <option value="js">JavaScript</option>
+          </select>
+          <label class="sr-only" for="examples">Load an example</label>
+          <select id="examples">
+            <option value="">Examples...</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true">1</div>
+        <textarea id="source" wrap="off" spellcheck="false" autocapitalize="off" autocorrect="off"
+          aria-label="Source code" placeholder="Paste your C++, Java or JavaScript here."></textarea>
+      </div>
+
+      <div class="panel-foot">
+        <span class="meta" id="source-meta">0 lines</span>
+        <div class="actions">
+          <button id="clear" class="ghost" type="button">Clear</button>
+          <button id="translate" class="primary" type="button">Translate</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Result</h2>
+        <div class="controls">
+          <div class="segmented" id="target-lang" role="group" aria-label="Target language">
+            <button type="button" data-target="python" class="is-active" aria-pressed="true">Python</button>
+            <button type="button" data-target="dart" aria-pressed="false">Dart</button>
+          </div>
+          <button id="copy" class="ghost" type="button" disabled>Copy</button>
+          <button id="save" class="ghost" type="button" disabled>Save</button>
+        </div>
+      </div>
+
+      <pre id="output" class="code" tabindex="0"><code id="output-code" class="placeholder">Your translated code appears here.</code></pre>
+
+      <div class="panel-foot">
+        <span class="meta" id="result-meta"></span>
+        <span class="badge" id="route-badge" hidden></span>
+      </div>
+    </div>
+
+  </section>
+
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+
+  <section class="panel" id="explain-panel" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title">What changed, and why</h2>
+      <span class="meta" id="explain-count"></span>
+    </div>
+    <div id="explain" class="explain-list"></div>
+  </section>
+
+  <section class="panel" id="notes-panel" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title">Notes on specific lines</h2>
+      <span class="meta" id="notes-count"></span>
+    </div>
+    <ul id="notes" class="note-list"></ul>
+  </section>
+
+  <section class="panel" id="ai-panel">
+    <details>
+      <summary>
+        <span>Optional: translate with an AI model</span>
+        <span class="meta">needs your own API key</span>
+      </summary>
+      <div class="ai-body">
+        <p class="hint">
+          The built-in translator above runs entirely in this page and needs nothing.
+          If a program uses something it does not support yet, you can send it to an AI model instead.
+          Your key is stored only in this browser and the request goes straight from your browser to the provider,
+          so use a key you are happy to have in a browser.
+        </p>
+        <div class="field-row">
+          <label class="field">
+            <span>Provider</span>
+            <select id="ai-provider">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input id="ai-model" type="text" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <label class="field">
+          <span>API key</span>
+          <input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+        </label>
+        <div class="actions">
+          <button id="ai-forget" class="ghost" type="button">Forget key</button>
+          <button id="ai-run" class="primary" type="button">Translate with AI</button>
+        </div>
+        <p class="hint" id="ai-hint"></p>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" id="about">
+    <div class="panel-head">
+      <h2 class="panel-title">What it handles</h2>
+    </div>
+    <div class="about-grid">
+      <div>
+        <h3>Reads</h3>
+        <ul>
+          <li>Variables, operators, casts, integer division and remainder</li>
+          <li>if / else if / else, while, do-while, counting for, range for</li>
+          <li>Functions, default parameters, recursion</li>
+          <li>Classes with fields, constructors and methods</li>
+          <li>Arrays, vectors / ArrayList, 2D arrays, maps and sets</li>
+          <li>Strings and the common methods on them</li>
+          <li>switch, try / catch / finally, throw</li>
+          <li>cin / Scanner / console.log / cout / printf / Math</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Does not read (yet)</h3>
+        <ul>
+          <li>Pointers, manual memory, references as parameters</li>
+          <li>Preprocessor macros and templates with type parameters</li>
+          <li>Inheritance beyond a single <code>extends</code>, interfaces, enums</li>
+          <li>Lambdas, async / await, generators</li>
+          <li>Third-party libraries (imports are dropped, with a note)</li>
+        </ul>
+        <p class="hint">When it meets something it cannot parse it stops and points at the line instead of producing code that looks right and is not.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>Code 97</span>
+  <span class="dot">&middot;</span>
+  <span>runs entirely in your browser</span>
+</footer>
+
+<script src="translator.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
